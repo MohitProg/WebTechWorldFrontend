@@ -1,81 +1,34 @@
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PulseLoader } from "react-spinners";
-const Loader = () => {
+
+const Loader = ({ count = 4 }) => {
   return (
-    <>
-      {/* <div className="grid sm:grid-cols-3 grid-cols-1 lg:grid-cols-4 gap-4   w-full ">
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+      {Array.from({ length: count }).map((_, index) => (
+        <div
+          key={index}
+          className="overflow-hidden rounded-xl border border-border bg-card"
+        >
+          <Skeleton className="aspect-[16/10] w-full rounded-none bg-muted" />
+          <div className="space-y-3 p-6">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-5 w-16 rounded-full bg-muted" />
+              <Skeleton className="h-4 w-24 bg-muted" />
+            </div>
+            <Skeleton className="h-7 w-4/5 bg-muted" />
+            <Skeleton className="h-4 w-full bg-muted" />
+            <Skeleton className="h-4 w-2/3 bg-muted" />
+            <div className="flex items-center justify-between pt-4">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-7 w-7 rounded-full bg-muted" />
+                <Skeleton className="h-4 w-24 bg-muted" />
+              </div>
+              <Skeleton className="h-4 w-16 bg-muted" />
+            </div>
           </div>
         </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-
-        <div className="p-2 flex flex-col space-y-3">
-          <Skeleton className="h-[225px] cmn-child-bg rounded-xl " />
-          <div className="space-y-2">
-            <Skeleton className="h-7  cmn-child-bg " />
-            <Skeleton className="h-7  cmn-child-bg " />
-          </div>
-        </div>
-      </div> */}
-
-      <div className="h-[80vh] w-full flex items-center justify-center">
-
-<PulseLoader   color="#d78330"/>
-
-      </div>
-    </>
+      ))}
+    </div>
   );
 };
 

@@ -45,8 +45,10 @@ export const BlogSlice = createSlice({
 
   reducers: {
     AddBlogstoState: (state, action) => {
-      state.userblog = [action.payload,...state.userblog];
-      state.getallblogs = [, action.payload, ...state.getallblogs];
+      if (action.payload) {
+        state.userblog = [action.payload, ...(state.userblog || [])];
+        state.getallblogs = [action.payload, ...(state.getallblogs || [])];
+      }
     },
 
     DeleteBlogtoState: (state, action) => {
@@ -98,15 +100,16 @@ export const BlogSlice = createSlice({
   
 
       if (action?.payload !== undefined) {
-        const {userblog}=state;
-        let userblogdata=JSON.parse(JSON.stringify(userblog))
-        let index=userblogdata.findIndex((value)=>value._id==action.payload._id);
-        (index)
-        userblogdata.splice(index,1,action.payload);
+        const { userblog } = state;
+        let userblogdata = JSON.parse(JSON.stringify(userblog || []));
+        let index = userblogdata.findIndex((value) => value?._id == action.payload?._id);
+        if (index !== -1) {
+          userblogdata.splice(index, 1, action.payload);
+        } else {
+          userblogdata.unshift(action.payload);
+        }
 
-        state.userblog=[...userblogdata]
-
-      
+        state.userblog = [...userblogdata];
       }
     },
   },

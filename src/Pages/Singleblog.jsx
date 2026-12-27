@@ -1,38 +1,42 @@
 import React, { memo, useEffect, useState } from "react";
 import BlogItem from "../components/BlogItem";
-import { useThemeContext } from "../context/ThemeContext";
 import { useDispatch, useSelector } from "react-redux";
 import { Getblogbycategory, GetblogbyId } from "../Redux/Api/blogApi";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import moment from "moment";
-import { IoSend } from "react-icons/io5";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-
+import {
+  ArrowLeft,
+  MessageSquare,
+  Send,
+  X,
+} from "lucide-react";
 import {
   DeleteCommentfromblog,
   GetCommentofblog,
   PostCommentonBlog,
 } from "../Redux/Api/commentApi";
 import toast from "react-hot-toast";
-import CloseIcon from "@mui/icons-material/Close";
 import { DeleteCommentfromState } from "../Redux/Slice/commentSlice";
 import SingleLoader from "@/components/SingleLoader";
+
+const estimateReadTime = (content = "") => {
+  const words = content
+    .replace(/<[^>]*>/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return `${Math.max(1, Math.ceil(words / 200))} min read`;
+};
+
 const Singleblog = () => {
-  // token
   const token = localStorage.getItem("token");
-  // getting id
   const { pathname } = useLocation();
-
   const blogid = pathname.split("/")[2];
-  // user id
   const userid = localStorage.getItem("userid");
-
-  //  dark mode context
-  const { darkmode } = useThemeContext();
-  // dispatch
   const dispatch = useDispatch();
-  // state for single blog
+
   const {
     singleblogdata,
     blogsbycategory,
@@ -40,55 +44,49 @@ const Singleblog = () => {
     blogcategorystatus,
   } = useSelector((state) => state.blog);
 
- 
-
-  // state for comment data on a post
-  const { getcommentstatus, commentsdata } = useSelector(
-    (state) => state.comment
-  );
-
+  const { commentsdata } = useSelector((state) => state.comment);
 
   const [comments, setcomments] = useState({
     id: "",
     comment: "",
   });
 
-  const HandleComment = () => {
-    if ((token?.length > 0) & (token !== null)) {
-      if (comments?.comment?.length > 0) {
-        dispatch(PostCommentonBlog(comments))
+  const handleComment = (e) => {
+    if (e) e.preventDefault();
+    if (token && token.length > 0) {
+      if (comments?.comment?.trim().length > 0) {
+        dispatch(
+          PostCommentonBlog({
+            id: singleblogdata?._id || blogid,
+            comment: comments.comment.trim(),
+          })
+        )
           .unwrap()
           .then((res) => {
-            if (res.success) {
+            if (res?.success) {
               toast.success(res.message);
-              setcomments({
-                id: "",
-                comment: "",
-              });
+              setcomments({ id: blogid, comment: "" });
             } else {
-              toast.error(res.message);
+              toast.error(res?.message || "Could not post comment");
             }
           });
       } else {
-        toast.error("please fill required field");
+        toast.error("Please write a comment before posting");
       }
     } else {
-      alert("login to your account ");
+      toast.error("Please log in to leave a comment");
     }
   };
 
-  // handle to delete comment
-
-  const DeleteComment = (commentid) => {
+  const deleteComment = (commentid) => {
     dispatch(DeleteCommentfromblog(commentid))
       .unwrap()
       .then((res) => {
-        if (res.success) {
+        if (res?.success) {
           toast.success(res.message);
-          // delete comment fron state
           dispatch(DeleteCommentfromState(commentid));
         } else {
-          toast.error(res.message);
+          toast.error(res?.message || "Could not delete comment");
         }
       });
   };
@@ -97,196 +95,225 @@ const Singleblog = () => {
     dispatch(GetblogbyId(blogid))
       .unwrap()
       .then((res) => {
-        // get recent blogs
-        if (res.success) {
-          setcomments({ ...comments, id: blogid });
-          dispatch(Getblogbycategory(res.data.category));
+        if (res?.success) {
+          setcomments((prev) => ({ ...prev, id: blogid }));
+          if (res.data?.category) {
+            dispatch(Getblogbycategory(res.data.category));
+          }
+          if (res.data?.title) {
+            document.title = `${res.data.title} — WebTechWorld`;
+          }
         }
-      });
+      })
+      .catch(() => {});
 
     dispatch(GetCommentofblog(blogid));
   }, [blogid, dispatch]);
 
+  if (singleblogtstatus === "pending" || singleblogtstatus === "idle") {
+    return <SingleLoader />;
+  }
+
+  if (singleblogtstatus === "rejected" || !singleblogdata?._id) {
+    return (
+      <div className="reading-container py-24 text-center space-y-4">
+        <h1 className="font-serif text-3xl font-medium text-foreground">
+          Article unavailable
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          We couldn’t load this article right now. It may have been removed or
+          the server is temporarily unavailable.
+        </p>
+        <Link to="/blog" className="cmn-btn inline-flex">
+          Back to Blog
+        </Link>
+      </div>
+    );
+  }
+
+  const sanitizedHtml = DOMPurify.sanitize(
+    marked(singleblogdata?.content || "")
+  );
+  const relatedPosts =
+    blogsbycategory?.filter((item) => item?._id !== singleblogdata?._id) || [];
+
   return (
-    <>
-      {singleblogtstatus !== "fullfilled" ? (
-        <>
-          <div className="">
-            <SingleLoader />
+    <article className="pb-16">
+      {/* Header */}
+      <header className="reading-container pt-10 sm:pt-16">
+        <Link
+          to="/blog"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-brand mb-8"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to all articles</span>
+        </Link>
+
+        {Array.isArray(singleblogdata?.category) &&
+          singleblogdata.category.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-5">
+              {singleblogdata.category.map((tag, index) => (
+                <Link
+                  key={index}
+                  to={`/category?value=${encodeURIComponent(tag)}`}
+                  className="rounded-full bg-brand-soft px-3 py-1 font-mono text-xs font-medium text-brand transition-colors hover:bg-brand hover:text-brand-foreground"
+                >
+                  #{tag}
+                </Link>
+              ))}
+            </div>
+          )}
+
+        <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium leading-[1.12] tracking-tight text-foreground">
+          {singleblogdata?.title}
+        </h1>
+
+        {singleblogdata?.summary && (
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+            {singleblogdata.summary}
+          </p>
+        )}
+
+        <div className="mt-8 flex items-center gap-3.5 border-y border-border py-4">
+          {singleblogdata?.Author?.avatar ? (
+            <img
+              src={singleblogdata.Author.avatar}
+              alt={singleblogdata?.Author?.name || "Author"}
+              className="h-10 w-10 rounded-full object-cover border border-border"
+            />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-sm font-medium text-foreground">
+              {(singleblogdata?.Author?.name || "M").charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-foreground">
+              {singleblogdata?.Author?.name || "Mohit Sharma"}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {moment(singleblogdata?.createdAt).format("MMMM D, YYYY")} ·{" "}
+              {estimateReadTime(singleblogdata?.content)}
+            </span>
           </div>
-        </>
-      ) : (
-        <section className="">
-          <div className="  py-[8vh]  md:w-[80%] lg:w-[60%] mx-auto flex flex-col   gap-4">
-            <div className="w-full flex   flex-col   gap-3">
-              {/* blog content  */}
-              <div className="flex-1 flex flex-col  gap-6 p-3">
-                <div className="w-[90%] mx-auto flex flex-col gap-5">
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold  ">
-                    {singleblogdata?.title}
-                  </h1>
+        </div>
+      </header>
 
-                  <div className="flex items-center gap-2  ">
-                    <img
-                      src={singleblogdata?.Author?.avatar}
-                      className="h-10 w-10 rounded-full  object-cover"
-                      alt=""
-                    />
+      {/* Cover Image */}
+      {singleblogdata?.file && (
+        <div className="mx-auto mt-10 max-w-4xl px-5 sm:px-8">
+          <div className="overflow-hidden rounded-2xl border border-border bg-muted">
+            <img
+              src={singleblogdata.file}
+              alt={singleblogdata?.title || "Article cover"}
+              className="max-h-[70vh] w-full object-cover"
+            />
+          </div>
+        </div>
+      )}
 
-                    <div className="flex flex-col ">
-                      <h1 className="text-sm font-semibold uppercase">
-                        {singleblogdata?.Author?.name}
-                      </h1>
-                      <span className="text-[0.8rem] text-gray-500 font-semibold">
-                        {moment(singleblogdata?.createdAt).format("ll")}
-                      </span>
-                    </div>
+      {/* Rich Content */}
+      <div className="reading-container mt-12">
+        <div
+          id="rich-text-content"
+          dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
+        />
+      </div>
+
+      {/* Comments Section */}
+      <section className="reading-container mt-16 pt-12 border-t border-border">
+        <div className="flex items-center gap-2 mb-6">
+          <MessageSquare className="h-5 w-5 text-brand" />
+          <h2 className="font-serif text-2xl font-medium text-foreground">
+            Discussion{" "}
+            <span className="font-mono text-sm text-muted-foreground">
+              ({commentsdata?.length || 0})
+            </span>
+          </h2>
+        </div>
+
+        <form onSubmit={handleComment} className="flex flex-col sm:flex-row gap-3 mb-8">
+          <input
+            type="text"
+            value={comments?.comment}
+            onChange={(e) =>
+              setcomments({
+                id: singleblogdata?._id,
+                comment: e.target.value,
+              })
+            }
+            placeholder={
+              token
+                ? "Share your thoughts on this article..."
+                : "Log in to leave a comment..."
+            }
+            className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/20"
+          />
+          <button
+            type="submit"
+            className="cmn-btn gap-2 shrink-0"
+          >
+            <Send className="h-4 w-4" />
+            <span>Post Comment</span>
+          </button>
+        </form>
+
+        {commentsdata && commentsdata.length > 0 ? (
+          <div className="space-y-4">
+            {commentsdata.map((item) => (
+              <div
+                key={item?._id}
+                className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-5"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium text-foreground">
+                      {item?.senderId?.name || "Reader"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {moment(item?.createdAt).format("MMM D, YYYY")}
+                    </span>
                   </div>
+                  <p className="text-sm leading-relaxed text-foreground/85 break-words">
+                    {item?.comment}
+                  </p>
                 </div>
-                <div className="mt-4 flex gap-10 flex-col">
-                  <div className="w-full sm:h-[70vh]  p-2  rounded-lg ">
-                    <img
-                      src={singleblogdata?.file}
-                      alt=""
-                      className="rounded-xl h-full w-full object-cover shadow-sm transition-shadow duration-300 ease-in-out"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <div className="flex w-full gap-4 flex-wrap px-4 text-sm">
-                      {singleblogdata?.category?.map((tag, index) => (
-                       
-                        <span
-                          key={index}
-                          className="text-sm bg-[#7ba8dc3f] p-1 px-2  text-blue-700 rounded-full "
-                        >
-                          #{tag}
-                        </span>
-                        
-                      ))}
-                    </div>
-                  </div>
 
-                  <div className="   sm:rounded-lg  p-2     leading-relaxed  sm:px-5 ">
-                    <div
-                      id="rich-text-content"
-                      className=" space-y-3  text-[##4B5563]"
-                      dangerouslySetInnerHTML={{
-                        __html: marked(singleblogdata?.content),
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className=" w-full    mx-auto p-3 flex flex-col gap-5 ">
-                {/* input field  */}
-
-                <h1 className="px-1 text-black font-bold">Leave a Reply</h1>
-                <div className="w-full flex items-center justify-center gap-2 ">
-                  <input
-                    onChange={(e) =>
-                      setcomments({
-                        id: singleblogdata?._id,
-                        comment: e.target.value,
-                      })
-                    }
-                    value={comments?.comment}
-                    type="text"
-                    className=" p-2 outline-none  w-full border-gray-600  border-[1px] text-black"
-                    placeholder="Enter Comment Here*"
-                    name=""
-                    id=""
-                  />
+                {userid && userid === item?.senderId?._id && (
                   <button
-                    onClick={HandleComment}
-                    className="  text-white   bg-[#000000] p-2  flex items-center justify-center w-16 "
+                    type="button"
+                    onClick={() => deleteComment(item?._id)}
+                    aria-label="Delete comment"
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive shrink-0"
                   >
-                    <IoSend size={25} />
+                    <X className="h-4 w-4" />
                   </button>
-                </div>
-
-                {/* message field */}
-
-                <div className=" flex flex-col gap-3">
-                  {/* message 1 */}
-
-                  {commentsdata && commentsdata?.length > 0 ? (
-                    <>
-                      {commentsdata?.map((value) => (
-                        <div className="   border-gray-600  border-[1px]   rounded-lg p-2 sm:p-4  flex shadow-sm items-center gap-2 justify-between">
-                          <div
-                            key={value?._id}
-                            className="flex flex-col  space-y-1"
-                          >
-                            <span className="text-xs font-semibold uppercase   ">
-                              {value?.senderId?.name}
-                            </span>
-                            <p className="text-sm font-semibold  text-gray-600">
-                              {value?.comment}
-                            </p>
-                          </div>
-                          <div className="text-black text-[0.7rem] sm:text-sm  h-full  flex flex-col gap-3 items-end ">
-                            {userid === value?.senderId?._id && (
-                              <div
-                                onClick={() => DeleteComment(value?._id)}
-                                className="hover:bg-[#512b30]  text-black  hover:text-red-500 rounded-full p-2 transition-colors duration-200 ease-in-out"
-                              >
-                                <CloseIcon fontSize="small" />
-                              </div>
-                            )}
-
-                            {moment(value?.createdAt).format("ll")}
-                          </div>
-                        </div>
-                      ))}
-                    </>
-                  ) : (
-                    <div>
-                      <h1 className="ubuntu-regular text-sm h-[30vh] text-gray-600 flex items-center justify-center">
-                        No Comment is Available
-                      </h1>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
-
-              {/* comment section */}
-            </div>
-
-            {/* more blog post  */}
-            <div className="lg:mt-0 p-3">
-              <h1 className=" px-1 text-black font-bold ">More Blog Posts</h1>
-
-              {blogcategorystatus === "pending" ? (
-                <>
-                  <div className="text-white">
-                    <SingleLoader />
-                  </div>
-                </>
-              ) : blogsbycategory && blogsbycategory?.length > 1 ? (
-                <div className="py-4 mt-4 grid grid-cols-1 gap-6  lg:mt-4 ">
-                  {blogsbycategory
-                    ?.filter((value) => value?._id !== singleblogdata?._id)
-                    .map((value) => (
-                      <BlogItem key={value._id} value={value} />
-                    ))}
-                </div>
-              ) : (
-                <>
-                  <div className="w-full text-center text-black h-[40vh] flex items-center justify-center mt-4 ">
-                    <h1>No Blog Available</h1>
-                  </div>
-                </>
-              )}
-            </div>
+            ))}
           </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-border bg-card/50 py-10 text-center">
+            <p className="text-sm text-muted-foreground">
+              No comments yet. Be the first to start the discussion.
+            </p>
+          </div>
+        )}
+      </section>
 
-          {/* Uncomment if needed */}
-          {/* <div className="mt-6">
-      <NewsLatter />
-    </div> */}
+      {/* Related Articles */}
+      {blogcategorystatus !== "pending" && relatedPosts.length > 0 && (
+        <section className="editorial-container mt-20 pt-12 border-t border-border">
+          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground mb-8">
+            More to read
+          </h2>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            {relatedPosts.slice(0, 2).map((item) => (
+              <BlogItem key={item._id} value={item} />
+            ))}
+          </div>
         </section>
       )}
-    </>
+    </article>
   );
 };
 

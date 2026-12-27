@@ -1,83 +1,91 @@
+import React from "react";
+import { NavLink, Link } from "react-router-dom";
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
 } from "@/components/ui/drawer";
-import { IoMenu } from "react-icons/io5";
+import { X } from "lucide-react";
+import { profileData } from "@/data/portfolioData";
 
-import React from "react";
-import { Button } from "./ui/button";
-import { Link } from "react-router-dom";
-import CategoryDropdown from "./CategoryDropdown";
+const defaultItems = [
+  { label: "Home", to: "/" },
+  { label: "Blog", to: "/blog" },
+  { label: "Portfolio", to: "/portfolio" },
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/contact" },
+];
 
-const TopMenuForMobile = ({ ToggleNav, setToggleNav }) => {
+const TopMenuForMobile = ({
+  ToggleNav,
+  setToggleNav,
+  navItems = defaultItems,
+  token,
+}) => {
   return (
-    <>
-      <Drawer open={ToggleNav}>
-        
-        <DrawerContent className=" top-0  z-[999] fixed bg-[#ffffff]  border-none outline-none ">
-          <DrawerHeader>
-            <DrawerTitle className=" font-bold">WebTechBlog</DrawerTitle>
-            <DrawerDescription>This action cannot be undone.</DrawerDescription>
-          </DrawerHeader>
+    <Drawer open={ToggleNav} onOpenChange={setToggleNav}>
+      <DrawerContent className="border-border bg-background text-foreground outline-none">
+        <DrawerHeader className="flex flex-row items-center justify-between border-b border-border px-6 py-4 text-left">
+          <DrawerTitle className="font-serif text-xl font-semibold tracking-tight">
+            {profileData.brandName}
+            <span className="text-brand">.</span>
+          </DrawerTitle>
+          <button
+            type="button"
+            onClick={() => setToggleNav(false)}
+            aria-label="Close navigation menu"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </DrawerHeader>
 
-          <div className="  text-[#1A1A1A]  ">
-            <ul className="flex flex-col ubuntu-medium p-2 dark:text-white text-start gap-2 text-md">
-              <Link
-                onClick={() => setToggleNav(false)}
-                className={`   py-2 px-3 cursor-pointer`}
-                to="/"
-              >
-                Home
-              </Link>
-
-              <div className={`  flex    px-3 cursor-pointer`}>
-                <CategoryDropdown
-                  setToggleNav={setToggleNav}
-                  ToggleNav={ToggleNav}
-                />
-              </div>
-
-              <Link
-                className={`   py-2 px-3 cursor-pointer`}
-                onClick={() => setToggleNav(false)}
-                to="about"
-              >
-                About
-              </Link>
-
-              <DrawerClose asChild>
-                <Link
-                  to={"/profile"}
+        <nav className="px-4 py-4">
+          <ul className="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === "/"}
                   onClick={() => setToggleNav(false)}
-                  className={`   py-2 px-3 cursor-pointer`}
+                  className={({ isActive }) =>
+                    `block rounded-lg px-4 py-3 text-base font-medium transition-colors ${
+                      isActive
+                        ? "bg-brand-soft text-brand"
+                        : "text-foreground hover:bg-secondary"
+                    }`
+                  }
                 >
-                  Profile
-                </Link>
-              </DrawerClose>
-              {/* <Link to={'admin/allblog'} onClick={()=>setsideopenmenu(false)} className="hover:bg-[#5941C6] hover:text-white rounded-lg py-2 px-3 transition-all duration-300 ease-in-out cursor-pointer">
-                    Admin Panel
-                  </Link> */}
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-              <DrawerClose asChild></DrawerClose>
-            </ul>
-          </div>
-          <DrawerFooter>
-            <button
+        <DrawerFooter className="border-t border-border px-6 py-4">
+          {token ? (
+            <Link
+              to="/profile"
               onClick={() => setToggleNav(false)}
-              className="text-gray-700 p-2 rounded-full"
+              className="cmn-btn w-full"
             >
-              Cancel
-            </button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    </>
+              My Profile
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              onClick={() => setToggleNav(false)}
+              className="cmn-btn w-full"
+            >
+              Log in
+            </Link>
+          )}
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   );
 };
 

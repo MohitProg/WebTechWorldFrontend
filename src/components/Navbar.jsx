@@ -1,49 +1,42 @@
 import React, { useEffect, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useThemeContext } from "../context/ThemeContext";
 import SideMenu from "../modal/SideMenu";
 import { useDispatch, useSelector } from "react-redux";
 import { GetSingleUserdata } from "../Redux/Api/userApi";
 import toast from "react-hot-toast";
-import { IoMenu } from "react-icons/io5";
+import { Menu } from "lucide-react";
 import {
   GetAllblogs,
   Getrecentblogdata,
   GetSavedBlogdata,
   GetUserblog,
 } from "../Redux/Api/blogApi";
-
-import Searchbar from "./Searchbar";
 import TopMenuForMobile from "./TopMenuForMobile";
 import ProfileDropdown from "./ProfileDropdown";
-import CategoryDropdown from "./CategoryDropdown";
 import { UpdateCategoryValue } from "@/Redux/Slice/blogslice";
+import { profileData } from "@/data/portfolioData";
+
+const navItems = [
+  { label: "Home", to: "/" },
+  { label: "Blog", to: "/blog" },
+  { label: "Portfolio", to: "/portfolio" },
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/contact" },
+];
 
 const Navbar = () => {
-  // state for navtoggle 
-  const [ToggleNav,setToggleNav]=useState(false)
-  const pathname = useLocation().pathname;
-  (pathname);
-  // dispatch
-  const dispatch = useDispatch();
-  // state for navigation
-  const Navigation = useNavigate();
-
-  // state for side menu page
+  const [toggleNav, setToggleNav] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [opensidemenu, setsideopenmenu] = useState(false);
-  // setting pathname
-  const path = useLocation().pathname;
-  // value of dark mode
+
+  const location = useLocation();
+  const pathname = location.pathname;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { darkmode } = useThemeContext();
-  // Naviagte function for login page
 
-  const HandleNaviagte = () => {
-    ("mohit sharma");
-    Navigation("/login");
-  };
-
-  // getting data of user from here
-  const { userdata, singleuserstatus } = useSelector((state) => state.user);
+  const { singleuserstatus } = useSelector((state) => state.user);
   const {
     userblogstatus,
     getallblogstatus,
@@ -53,27 +46,32 @@ const Navbar = () => {
     getsaveblogstatus,
     category,
   } = useSelector((state) => state.blog);
+
   const token = localStorage.getItem("token");
 
-  (category, "Api");
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  // creating global data dispatching here
-
+  // Preserve global data fetching
   useEffect(() => {
     if (singleuserstatus === "idle" && token) {
       dispatch(GetSingleUserdata())
         .unwrap()
         .then((res) => {
-          if (!res.success) {
+          if (res && !res.success) {
             toast.error(res.msg);
             localStorage.removeItem("token");
           }
-        });
+        })
+        .catch(() => {});
     }
 
-    getrecentblogstatus === "idle" && token && dispatch(Getrecentblogdata());
-    userblogstatus === "idle" && token && dispatch(GetUserblog());
-    getsaveblogstatus === "idle" && token && dispatch(GetSavedBlogdata());
+    if (getrecentblogstatus === "idle" && token) dispatch(Getrecentblogdata());
+    if (userblogstatus === "idle" && token) dispatch(GetUserblog());
+    if (getsaveblogstatus === "idle" && token) dispatch(GetSavedBlogdata());
   }, [
     dispatch,
     userblogstatus,
@@ -85,96 +83,133 @@ const Navbar = () => {
     pagevalue,
   ]);
 
-  // getting blog data according to pagination and blog data
+  // Fetch blogs based on pagination, search, and category
   useEffect(() => {
-    let timer;
     if (pagevalue !== 0) {
-      timer = setTimeout(() => {
-        dispatch(GetAllblogs({ pagevalue, searchvalue, category }));
-      }, 500);
+      const normalizedCategory =
+        category === "All Blogs" || category === null ? "" : category;
+      const timer = setTimeout(() => {
+        dispatch(
+          GetAllblogs({
+            pagevalue,
+            searchvalue,
+            category: normalizedCategory,
+          })
+        );
+      }, 300);
 
       return () => clearTimeout(timer);
     }
-  }, [pagevalue, searchvalue, category]);
+  }, [dispatch, pagevalue, searchvalue, category]);
+
   useEffect(() => {
     if (pathname === "/") {
       dispatch(UpdateCategoryValue(null));
     }
-  }, [pathname]);
+  }, [pathname, dispatch]);
 
-  // useeffect for title
   useEffect(() => {
-    document.title = `WebTechBlog-${category == null ? "Home" : category}`;
-  }, [category]);
+    const routeTitles = {
+      "/": `${profileData.siteName} — ${profileData.name}`,
+      "/blog": `Blog — ${profileData.siteName}`,
+      "/portfolio": `Portfolio — ${profileData.name}`,
+      "/about": `About — ${profileData.name}`,
+      "/contact": `Contact — ${profileData.name}`,
+      "/profile": `Profile — ${profileData.siteName}`,
+    };
+    if (routeTitles[pathname]) {
+      document.title = routeTitles[pathname];
+    } else if (pathname.startsWith("/category")) {
+      document.title = `${category || "Blog"} — ${profileData.siteName}`;
+    }
+  }, [pathname, category]);
+
+  const hiddenPaths = [
+    "/admin/allblog",
+    "/admin/alluser",
+    "/addblog",
+    "/login",
+    "/signup",
+  ];
+
+  if (hiddenPaths.includes(pathname)) return null;
 
   return (
     <>
       <SideMenu opensidemenu={opensidemenu} setsideopenmenu={setsideopenmenu} />
 
       <header
-        className={`${darkmode ? "dark" : ""} ${
-          [
-            "/admin/allblog",
-            "/admin/alluser",
-            "/addblog",
-            "/login",
-            "/signup",
-          ].includes(path)
-            ? "hidden"
-            : "block"
+        className={`${
+          darkmode ? "dark" : ""
+        } sticky top-0 z-50 w-full transition-all duration-200 ${
+          scrolled
+            ? "border-b border-border bg-background/90 backdrop-blur-md"
+            : "border-b border-transparent bg-background/80 backdrop-blur-sm"
         }`}
       >
-        <nav className="p-4 fixed  left-0 right-0 z-50 shadow-sm bg-[#ffffff] gap-4 text-black lg:w-[60%] mx-auto  flex  justify-between items-center  ">
-          <h1 className=" flex items-center  ubuntu-bold text-xl  sm:text-2xl font-bold">
-            WebTech <span className="text-red-500">.</span>
-          </h1>
-          <div className=" hidden  md:w-full  lg:w-1/3  md:block w-full  ">
-            <Searchbar value={"hidden"} />
-          </div>
+        <nav className="editorial-container flex h-16 items-center justify-between gap-4">
+          {/* Brand */}
+          <Link
+            to="/"
+            className="flex items-baseline gap-0.5 font-serif text-xl sm:text-2xl font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
+          >
+            <span>{profileData.brandName}</span>
+            <span className="text-brand">.</span>
+          </Link>
 
-          <div className="flex gap-2   items-center">
-            <div className="sm:flex gap-5 items-center hidden  ">
-              <ul className="lg:flex gap-8 hidden text-gray-600  items-center  text-lg ubuntu-normal ">
-                <Link className=" uppercase text-xs font-semibold   " to="/">
-                  Home
-                </Link>
-
-                <CategoryDropdown />
-                <Link
-                  className=" w-full uppercase text-xs font-semibold   "
-                  to="about"
+          {/* Desktop Navigation */}
+          <ul className="hidden md:flex items-center gap-7">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === "/"}
+                  className={({ isActive }) =>
+                    `relative py-1 text-sm font-medium transition-colors duration-200 ${
+                      isActive
+                        ? "text-foreground after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:bg-brand"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`
+                  }
                 >
-                  About me
-                </Link>
-              </ul>
-              {/* <Darkmodebtn /> */}
-            </div>
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
 
-            <div className="px-2 flex items-center justify-center">
-              {!token && !token?.length > 0 ? (
-                <button
-                  className=" uppercase text-xs font-semibold  bg-[#000000] p-2  text-white  "
-                  onClick={HandleNaviagte}
-                  type="button"
-                >
-                  Login
-                </button>
-              ) : (
-                <>
-                  <ProfileDropdown />
-                </>
-              )}
-            </div>
-
-            <div className=" lg:hidden flex  gap-2 ">
-              <button onClick={()=>setToggleNav(!ToggleNav)}>
-                  <IoMenu size={25} className="text-black" />
+          {/* Right Controls */}
+          <div className="flex items-center gap-2.5">
+            {!token ? (
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="hidden sm:inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-1.5 text-sm font-medium text-foreground transition-all duration-200 hover:border-foreground/30 hover:bg-secondary"
+              >
+                Log in
               </button>
-              <TopMenuForMobile setToggleNav={setToggleNav} ToggleNav={ToggleNav} />
-            </div>
+            ) : (
+              <ProfileDropdown />
+            )}
+
+            <button
+              type="button"
+              onClick={() => setToggleNav(true)}
+              aria-label="Open navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-secondary md:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
           </div>
         </nav>
       </header>
+
+      <TopMenuForMobile
+        ToggleNav={toggleNav}
+        setToggleNav={setToggleNav}
+        navItems={navItems}
+        token={token}
+      />
     </>
   );
 };

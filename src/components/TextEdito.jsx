@@ -1,115 +1,127 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import { marked } from "marked";
-
+import React, { memo, useRef } from "react";
 import { Editor } from "@tinymce/tinymce-react";
-import toast from "react-hot-toast";
-const TextEdito = ({ setblogdata, blogdata }) => {
-  const editorRef = useRef(null);
 
+const TextEdito = ({ value = "", onChange, editorRef: externalRef }) => {
+  const internalRef = useRef(null);
+  const targetRef = externalRef || internalRef;
 
-  const AddContentToblogdata = async (e) => {
-    e.preventDefault();
-    if (editorRef.current) {
-      let blogcontent = await editorRef.current.getContent();
-      setblogdata({ ...blogdata, content: blogcontent });
-      toast.success("Data is Added Successfully");
-      console.log(editorRef.current.getContent());
+  const handleEditorChange = (content) => {
+    if (typeof onChange === "function") {
+      onChange(content);
     }
   };
 
   return (
-    <div>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
       <Editor
-        initialValue={
-          blogdata?.content?.length > 0
-            ? marked(blogdata?.content)
-            : "Add Your Blog Content Here"
-        }
-        // value={marked(blogdata?.content)}
-
         apiKey="t79yy0gecouxwd6mpjbgc2vkzlr0zv1bjdh7jsahn7p288j6"
-        onInit={(evt, editor) => (editorRef.current = editor)}
+        value={value}
+        onInit={(_evt, editor) => {
+          targetRef.current = editor;
+        }}
+        onEditorChange={handleEditorChange}
         init={{
-          min_height: 680,
+          min_height: 540,
+          menubar: false,
+          branding: false,
+          statusbar: true,
+          elementpath: false,
+          placeholder: "Start writing your article...",
           plugins:
-            "image   link media table code codesample lists advlist  codesample",
+            "image link media table code codesample lists advlist autoresize blockquote wordcount",
+          autoresize_min_height: 540,
+          autoresize_bottom_margin: 32,
           toolbar:
-            "undo redo | blocks | bold italic underline strikethrough forecolor backcolor | " +
-            "alignleft aligncenter alignright alignjustify | bullist numlist outdent indent codesample | " +
-            "link image media table  | removeformat | help" +
-            "code codesample",
+            "undo redo | blocks | bold italic underline strikethrough | " +
+            "blockquote bullist numlist | link image table codesample code | " +
+            "alignleft aligncenter alignright | removeformat",
+          toolbar_sticky: false,
           codesample_languages: [
-            { text: "HTML/XML", value: "markup" },
             { text: "JavaScript", value: "javascript" },
-            { text: "Node.js", value: "javascript" },
-            { text: "React", value: "jsx" }, // Added React (JSX)
+            { text: "TypeScript", value: "typescript" },
+            { text: "React (JSX)", value: "jsx" },
+            { text: "HTML/XML", value: "markup" },
             { text: "CSS", value: "css" },
+            { text: "SQL", value: "sql" },
             { text: "Python", value: "python" },
-            { text: "PHP", value: "php" },
             { text: "Java", value: "java" },
             { text: "C", value: "c" },
             { text: "C++", value: "cpp" },
+            { text: "Bash", value: "bash" },
+            { text: "JSON", value: "json" },
           ],
           image_advtab: true,
-          images_upload_url: "/upload",
-          automatic_uploads: true,
+          automatic_uploads: false,
           file_picker_types: "image",
-          images_reuse_filename: true,
-          content_css:
-            "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.3/codemirror.min.css",
-          codesample_content_css:
-            "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.3/theme/material.min.css",
-          content_style:
-            " body{font-family:Helvetica,Arial,sans-serif;} img { max-width: 100%; height: auto; cursor: move; }",
+          content_style: `
+            body {
+              font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+              font-size: 16px;
+              line-height: 1.75;
+              color: #1c1917;
+              background-color: #ffffff;
+              padding: 18px 24px;
+              max-width: 100%;
+            }
+            h1, h2, h3, h4 {
+              font-family: "Newsreader", Georgia, serif;
+              color: #141413;
+              font-weight: 600;
+              line-height: 1.3;
+              margin-top: 1.6em;
+              margin-bottom: 0.5em;
+            }
+            p { margin-bottom: 1em; }
+            blockquote {
+              border-left: 2px solid #244b43;
+              padding-left: 1rem;
+              color: #57534e;
+              font-family: "Newsreader", Georgia, serif;
+              font-style: italic;
+            }
+            img {
+              max-width: 100%;
+              height: auto;
+              border-radius: 10px;
+              margin: 1rem 0;
+            }
+            pre {
+              background-color: #18181b;
+              color: #f4f4f5;
+              padding: 1rem 1.25rem;
+              border-radius: 10px;
+              overflow-x: auto;
+              font-size: 14px;
+            }
+            code {
+              font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+              background-color: #f4f4f5;
+              padding: 0.12rem 0.35rem;
+              border-radius: 4px;
+              font-size: 0.9em;
+            }
+            pre code {
+              background-color: transparent;
+              padding: 0;
+            }
+          `,
           setup: (editor) => {
-            editor.on("init", () => {
-              editor.getBody().setAttribute("contenteditable", true);
-            });
-
-            // Enable dragging of images inside the editor
-            editor.on("dragstart", (event) => {
-              if (event.target.nodeName === "IMG") {
-                event.target.setAttribute("draggable", true);
-              }
-            });
-
-            // Handle dropping images inside the editor
             editor.on("drop", (event) => {
-              event.preventDefault();
-
-              // If the dropped item is an image file
-              if (event.dataTransfer.files.length > 0) {
-                const file = event.dataTransfer.files[0];
+              if (event.dataTransfer?.files?.length > 0) {
+                const droppedFile = event.dataTransfer.files[0];
+                if (!droppedFile.type.startsWith("image/")) return;
+                event.preventDefault();
                 const reader = new FileReader();
-
-                reader.onload = function (e) {
-                  const imgTag = `<img src="${e.target.result}" alt="Dropped Image" style="max-width:100%;">`;
+                reader.onload = (e) => {
+                  const imgTag = `<img src="${e.target.result}" alt="Article image" />`;
                   editor.insertContent(imgTag);
                 };
-
-                reader.readAsDataURL(file);
-              } else {
-                // Handle text/html content drop
-                let data = event.dataTransfer.getData("text/html");
-                editor.insertContent(data);
+                reader.readAsDataURL(droppedFile);
               }
             });
           },
         }}
-
-        // onEditorChange={onEditorChange}
       />
-      <div className="flex  lg:flex-row flex-col items-start mt-2  lg:items-center justify-start gap-3 ">
-        <button
-          onClick={AddContentToblogdata}
-          className="bg-black  text-white p-2  "
-        >
-          Save Blog Data
-        </button>
-        <span className="text-red-600 text-xs font-semibold">
-          Note : please save blog content first Then publish it *
-        </span>
-      </div>
     </div>
   );
 };

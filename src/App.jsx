@@ -1,88 +1,80 @@
 import "./App.css";
 import Home from "./Pages/Home";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import Blog from "./Pages/Blog";
-
+import Portfolio from "./Pages/Portfolio";
 import About from "./Pages/About";
-import NewsLetter from "./Pages/NewsLetter";
+import Contact from "./Pages/Contact";
 import Navbar from "./components/Navbar";
 import Singleblog from "./Pages/Singleblog";
 import Fotter from "./components/Fotter";
-import NewsLatter from "./components/NewsLatter";
 import ScrollToTop from "./components/ScrollToTop";
-import Filter from "./components/Filter";
-import { Login } from "@mui/icons-material";
 import SignupPage from "./Pages/SignupPage";
 import LoginPage from "./Pages/LoginPage";
 import Profilepage from "./Pages/Profilepage";
-import AdminPage from "./Pages/AdminPage";
-import Allblogpage from "./Pages/Allblogpage";
-import AlluserPage from "./Pages/AlluserPage";
-import ChartviewPage from "./Pages/ChartviewPage";
 import Addblog from "./Pages/Addblog";
-import Verfiyotp from "./Pages/verfiyotp";
+import Verfiyotp from "./Pages/Verfiyotp";
 import { Toaster } from "react-hot-toast";
 import Auth from "./utils/Auth";
-import { useEffect } from "react";
 
 function App() {
-  const path = useLocation().pathname.split("/")[1  ];
-  console.log(path);
+  const location = useLocation();
+  const path = location.pathname.split("/")[1];
+  const hideNavbar = ["login", "signup", "verifyotp", "updateblog"].includes(path);
+  const hideFooter = [
+    "login",
+    "signup",
+    "verifyotp",
+    "addblog",
+    "updateblog",
+  ].includes(path);
 
   return (
-    <>
-      <Toaster />
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: "#18181b",
+            color: "#fafaf9",
+            fontSize: "13px",
+            borderRadius: "10px",
+          },
+        }}
+      />
       <ScrollToTop />
-      {["login", "signup", "verifyotp","updateblog"].includes(path) ? (
-        ""
-      ) : (
-        <>
-          <Navbar />
-        </>
-      )}
 
-      <Routes>
-        {/* Public routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/verifyotp" element={<Verfiyotp />} />
+      {!hideNavbar && <Navbar />}
 
-        {/* Protected routes */}
-        <Route path="/">
-          <Route index element={<Home />} />
-          <Route path="/category?" element={<Home />} />
-          {/* <Route path="blog" element={<Blog />} /> */}
+      <main key={location.pathname} className="flex-1 page-transition">
+        <Routes location={location}>
+          {/* Auth routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/verifyotp" element={<Verfiyotp />} />
 
-          <Route path="blog/:id" element={<Singleblog />} />
+          {/* Public routes */}
+          <Route path="/">
+            <Route index element={<Home />} />
+            <Route path="category" element={<Home />} />
+            <Route path="blog" element={<Blog />} />
+            <Route path="blog/:id" element={<Singleblog />} />
+            <Route path="portfolio" element={<Portfolio />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
 
-          {/* Profile page routing */}
-          <Route element={<Auth />}>
-            <Route path="profile" element={<Profilepage />} />
-
-            {/* Admin page routing */}
-            {/* <Route path="admin" element={<AdminPage />}>
-                <Route path="allblog" element={<Allblogpage />} />
-                <Route path="alluser" element={<AlluserPage />} />
-                <Route path="chartview" element={<ChartviewPage />} />
-              </Route> */}
-
-            {/* Other protected routes */}
-            <Route path="updateblog/:id" element={<Addblog />} />
-            <Route path="addblog" element={<Addblog />} />
+            {/* Protected routes */}
+            <Route element={<Auth />}>
+              <Route path="profile" element={<Profilepage />} />
+              <Route path="updateblog/:id" element={<Addblog />} />
+              <Route path="addblog" element={<Addblog />} />
+            </Route>
           </Route>
+        </Routes>
+      </main>
 
-          <Route path="about" element={<About />} />
-        </Route>
-      </Routes>
-
-      {["login", "signup", "verifyotp", "addblog","updateblog"].includes(path) ? (
-        ""
-      ) : (
-        <>
-          <Fotter />
-        </>
-      )}
-    </>
+      {!hideFooter && <Fotter />}
+    </div>
   );
 }
 

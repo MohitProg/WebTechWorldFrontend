@@ -1,169 +1,156 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Postuserdata } from "../Redux/Slice/userSlice";
 import { Signupuser } from "../Redux/Api/userApi";
 import toast from "react-hot-toast";
-import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import bgsign from "../components/Images/bglg.jpeg";
 import { ClipLoader } from "react-spinners";
+import { profileData } from "@/data/portfolioData";
+
 const SignupPage = () => {
   const { signupstatus } = useSelector((state) => state.user);
   const dispatch = useDispatch();
-  const Navigate = useNavigate();
+  const navigate = useNavigate();
 
-  const [showpassword, setshowpassword] = useState({
-    bol: false,
-    type: "",
-  });
-
+  const [showPassword, setShowPassword] = useState(false);
   const [user, setuser] = useState({
     name: "",
     email: "",
     password: "",
   });
 
-  const HandleSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-
     dispatch(Signupuser(user))
       .unwrap()
       .then((res) => {
-        if (res.success) {
+        if (res?.success) {
           toast.success(res.message);
-          Navigate("/verifyotp");
-          setuser({
-            name: "",
-            email: "",
-            password: "",
-          });
+          navigate("/verifyotp");
+          setuser({ name: "", email: "", password: "" });
         } else {
-          toast.error(res.message);
+          toast.error(res?.message || "Sign up failed");
         }
-      });
+      })
+      .catch(() => {});
   };
 
-   useEffect(()=>{
-  
-      document.title="WebTechBlog-Signup"
-    },[])
+  useEffect(() => {
+    document.title = `Sign up — ${profileData.siteName}`;
+  }, []);
 
   return (
-    <div className="w-full h-screen relative  bg-cover bg-black bg-center flex items-center justify-center p-5">
-      <div className="w-full max-w-sm p-6 bg-white   shadow-lg relative">
-        {/* <!-- Heading --> */}
-        <h2 className="text-2xl   font-semibold text-center ">
-          Create New Account{" "}
-        </h2>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-12">
+      <div className="w-full max-w-md space-y-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to {profileData.brandName}.</span>
+        </Link>
 
-        {/* <!-- Form --> */}
-        <form onSubmit={HandleSubmit} className="mt-6 space-y-4">
-          {/* name input  */}
-
-          <div className="flex flex-col gap-1">
-            <Label
-              htmlFor="email"
-              className="block text-gray-600 text-sm  "
-            >
-              User Name
-            </Label>
-            <input
-              type="text"
-              id="name"
-              placeholder="Enter the name"
-              name="name"
-              value={user?.name}
-              onChange={(e) => setuser({ ...user, name: e.target.value })}
-              required
-             className=" p-2 outline-none  w-full border-gray-600  border-[1px] text-black"
-            />
+        <div className="rounded-2xl border border-border bg-card p-8">
+          <div className="space-y-1.5 text-center">
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+              Create an account
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Join {profileData.siteName} to write, bookmark, and comment on
+              articles.
+            </p>
           </div>
 
-          {/* <!-- Email Input --> */}
-          <div className="flex flex-col gap-2">
-            <Label
-              htmlFor="email"
-        className="block text-gray-600 text-sm  "
-            >
-              Email
-            </Label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="Enter The email"
-              value={user?.email}
-              onChange={(e) => setuser({ ...user, email: e.target.value })}
-              required
-               className=" p-2 outline-none  w-full border-gray-600  border-[1px] text-black"
-            />
-          </div>
-
-          {/* <!-- Password Input --> */}
-          <div className="flex flex-col gap-2">
-            <Label
-              htmlFor="password"
-              className="block text-gray-600 text-sm  "
-            >
-              Password
-            </Label>
-            <div className="w-full relative flex ">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                Username
+              </Label>
               <input
-                type={showpassword?.type}
-                id="password"
-                name="password"
-                maxLength={15}
-                placeholder="Enter the password"
-                value={user?.password}
-                onChange={(e) => setuser({ ...user, password: e.target.value })}
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Your name"
+                value={user.name}
+                onChange={(e) => setuser({ ...user, name: e.target.value })}
                 required
-             className=" p-2 outline-none  w-full border-gray-600  border-[1px] text-black"
+                className="w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/20"
               />
-
-              {showpassword?.bol ? (
-                <VisibilityOffIcon
-                  onClick={() =>
-                    setshowpassword({ bol: !showpassword?.bol, type: "text" })
-                  }
-                  fontSize="small"
-                  className="absolute  text-white right-2 top-[30%]   "
-                />
-              ) : (
-                <RemoveRedEyeIcon
-                  onClick={() =>
-                    setshowpassword({
-                      bol: !showpassword?.bol,
-                      type: "password",
-                    })
-                  }
-                  fontSize="small"
-                  className="absolute text-white  right-2 top-[30%]   "
-                />
-              )}
             </div>
-          </div>
 
-          {/* <!-- Login Button --> */}
-          <button className="text-white hover:bg-white  hover:text-black hover:border-[1px] hover:border-black   bg-[#000000]  p-2  flex items-center justify-center  w-full">
-            {signupstatus==="pending"?<ClipLoader color="#f38d07cc0"  size={20}/>:"Singup"}
-          
-            </button>
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                Email
+              </Label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                value={user.email}
+                onChange={(e) => setuser({ ...user, email: e.target.value })}
+                required
+                className="w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/20"
+              />
+            </div>
 
-          {/* <!-- Additional Links --> */}
-          <div className="flex items-center justify-between mt-4 text-sm">
-            <a href="#" className="cmn-text hover:underline ubuntu-light">
-              Forgot password?
-            </a>
-            <Link
-              to={"/login"}
-              className="cmn-text hover:underline ubuntu-light"
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-sm font-medium text-foreground">
+                Password
+              </Label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  name="password"
+                  maxLength={15}
+                  placeholder="Create a password"
+                  value={user.password}
+                  onChange={(e) =>
+                    setuser({ ...user, password: e.target.value })
+                  }
+                  required
+                  className="w-full rounded-lg border border-border bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={signupstatus === "pending"}
+              className="cmn-btn w-full"
             >
-              Login
+              {signupstatus === "pending" ? (
+                <ClipLoader color="#fafaf9" size={18} />
+              ) : (
+                "Create account"
+              )}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-medium text-foreground hover:text-brand underline underline-offset-4"
+            >
+              Log in
             </Link>
-          </div>
-        </form>
+          </p>
+        </div>
       </div>
     </div>
   );

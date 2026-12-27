@@ -2,115 +2,198 @@
 @tailwind components;
 @tailwind utilities;
 
-.ubuntu-light {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 300;
-  font-style: normal;
-}
-
-.ubuntu-regular {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 400;
-  font-style: normal;
-}
-
-.ubuntu-medium {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 500;
-  font-style: normal;
-}
-
-.ubuntu-bold {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 700;
-  font-style: normal;
-}
-
-.ubuntu-light-italic {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 300;
-  font-style: italic;
-}
-
-.ubuntu-regular-italic {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 400;
-  font-style: italic;
-}
-
-.ubuntu-medium-italic {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 500;
-  font-style: italic;
-}
-
-.ubuntu-bold-italic {
-  font-family: "Ubuntu", sans-serif;
-  font-weight: 700;
-  font-style: italic;
-}
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Warm alabaster editorial palette */
+    --background: 45 20% 98%;
+    --foreground: 24 10% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 24 10% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --popover-foreground: 24 10% 10%;
+    --primary: 24 10% 12%;
+    --primary-foreground: 45 20% 98%;
+    --secondary: 40 12% 94%;
+    --secondary-foreground: 24 10% 15%;
+    --muted: 40 12% 94%;
+    --muted-foreground: 25 6% 42%;
+    --accent: 40 14% 92%;
+    --accent-foreground: 24 10% 12%;
+    /* Subtle deep pine editorial accent */
+    --brand: 168 35% 22%;
+    --brand-foreground: 45 20% 98%;
+    --brand-soft: 165 25% 93%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 35 12% 88%;
+    --input: 35 12% 85%;
+    --ring: 168 35% 22%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
-}
 
-@layer base {
+  .dark {
+    --background: 24 10% 8%;
+    --foreground: 40 14% 94%;
+    --card: 24 9% 11%;
+    --card-foreground: 40 14% 94%;
+    --popover: 24 9% 11%;
+    --popover-foreground: 40 14% 94%;
+    --primary: 40 14% 94%;
+    --primary-foreground: 24 10% 10%;
+    --secondary: 24 8% 16%;
+    --secondary-foreground: 40 14% 94%;
+    --muted: 24 8% 16%;
+    --muted-foreground: 30 6% 62%;
+    --accent: 24 8% 18%;
+    --accent-foreground: 40 14% 94%;
+    --brand: 165 30% 62%;
+    --brand-foreground: 24 10% 10%;
+    --brand-soft: 168 20% 16%;
+    --destructive: 0 62.8% 38%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 24 8% 20%;
+    --input: 24 8% 22%;
+    --ring: 165 30% 62%;
+  }
+
   * {
     @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+  }
+}
+
+/* Preserve legacy font helper classes mapped to clean editorial fonts */
+.ubuntu-light {
+  font-family: "Inter", sans-serif;
+  font-weight: 300;
+}
+.ubuntu-regular {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+}
+.ubuntu-medium {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+}
+.ubuntu-bold {
+  font-family: "Newsreader", Georgia, serif;
+  font-weight: 600;
+}
+.ubuntu-light-italic,
+.ubuntu-regular-italic,
+.ubuntu-medium-italic,
+.ubuntu-bold-italic {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+}
+
+/* Editorial page & viewport reveal animations */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect reduced motion accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-transition {
+    animation: none;
+  }
+
+  .reveal-hidden,
+  .reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reusable editorial utility classes */
+@layer components {
+  .editorial-container {
+    @apply mx-auto w-full max-w-editorial px-5 sm:px-8;
+  }
+
+  .reading-container {
+    @apply mx-auto w-full max-w-reading px-5 sm:px-8;
+  }
+
+  .editorial-link {
+    @apply relative inline-flex items-center gap-1.5 font-medium text-foreground transition-colors duration-200 hover:text-brand;
+  }
+
+  .editorial-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .cmn-btn {
+    @apply inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 active:scale-[0.98];
   }
 }
