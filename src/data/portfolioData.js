@@ -186,7 +186,7 @@ export const projectsList = [
       "shadcn/ui",
     ],
     image:
-      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=900&auto=format&fit=crop&q=80",
+      "https://plus.unsplash.com/premium_photo-1683977922495-3ab3ce7ba4e6?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     githubUrl: "https://github.com/MohitProg/",
     liveUrl: "https://ai-social-media-web-app-5l49.vercel.app/",
   },
